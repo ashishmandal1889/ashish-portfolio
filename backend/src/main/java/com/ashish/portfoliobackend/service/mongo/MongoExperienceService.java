@@ -55,6 +55,8 @@ public class MongoExperienceService implements ExperienceService {
         existing.setStartDate(dto.getStartDate());
         existing.setEndDate(dto.getEndDate());
         existing.setCurrent(dto.isCurrent());
+        existing.setLocation(dto.getLocation());
+        existing.setTechnologies(dto.getTechnologies());
 
         ExperienceDocument saved = experienceRepository.save(existing);
         return toDto(saved);
@@ -77,7 +79,9 @@ public class MongoExperienceService implements ExperienceService {
                 document.getDescription(),
                 document.getStartDate(),
                 document.getEndDate(),
-                document.isCurrent()
+                document.isCurrent(),
+                document.getLocation(),
+                document.getTechnologies()
         );
     }
 
@@ -92,6 +96,8 @@ public class MongoExperienceService implements ExperienceService {
         document.setStartDate(dto.getStartDate());
         document.setEndDate(dto.getEndDate());
         document.setCurrent(dto.isCurrent());
+        document.setLocation(dto.getLocation());
+        document.setTechnologies(dto.getTechnologies());
         return document;
     }
 }

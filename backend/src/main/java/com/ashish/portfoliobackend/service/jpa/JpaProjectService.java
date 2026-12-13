@@ -47,6 +47,12 @@ public class JpaProjectService implements ProjectService {
         existing.setTechnologies(dto.getTechnologies());
         existing.setGithubUrl(dto.getGithubUrl());
         existing.setLiveUrl(dto.getLiveUrl());
+        existing.setTagline(dto.getTagline());
+        existing.setCategory(dto.getCategory());
+        existing.setYear(dto.getYear());
+        existing.setContribution(dto.getContribution());
+        existing.setStatus(dto.getStatus());
+        existing.setLiveLabel(dto.getLiveLabel());
 
         Project saved = projectRepository.save(existing);
         return toDto(saved);
@@ -65,7 +71,13 @@ public class JpaProjectService implements ProjectService {
                 entity.getDescription(),
                 entity.getTechnologies(),
                 entity.getGithubUrl(),
-                entity.getLiveUrl()
+                entity.getLiveUrl(),
+                entity.getTagline(),
+                entity.getCategory(),
+                entity.getYear(),
+                entity.getContribution(),
+                entity.getStatus(),
+                entity.getLiveLabel()
         );
     }
 
@@ -75,7 +87,13 @@ public class JpaProjectService implements ProjectService {
                 dto.getDescription(),
                 dto.getTechnologies(),
                 dto.getGithubUrl(),
-                dto.getLiveUrl()
+                dto.getLiveUrl(),
+                dto.getTagline(),
+                dto.getCategory(),
+                dto.getYear(),
+                dto.getContribution(),
+                dto.getStatus(),
+                dto.getLiveLabel()
         );
     }
 

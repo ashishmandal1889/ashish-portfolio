@@ -46,6 +46,12 @@ public class MongoProjectService implements ProjectService {
         existing.setTechnologies(dto.getTechnologies());
         existing.setGithubUrl(dto.getGithubUrl());
         existing.setLiveUrl(dto.getLiveUrl());
+        existing.setTagline(dto.getTagline());
+        existing.setCategory(dto.getCategory());
+        existing.setYear(dto.getYear());
+        existing.setContribution(dto.getContribution());
+        existing.setStatus(dto.getStatus());
+        existing.setLiveLabel(dto.getLiveLabel());
 
         ProjectDocument saved = projectRepository.save(existing);
         return toDto(saved);
@@ -63,7 +69,13 @@ public class MongoProjectService implements ProjectService {
                 document.getDescription(),
                 document.getTechnologies(),
                 document.getGithubUrl(),
-                document.getLiveUrl()
+                document.getLiveUrl(),
+                document.getTagline(),
+                document.getCategory(),
+                document.getYear(),
+                document.getContribution(),
+                document.getStatus(),
+                document.getLiveLabel()
         );
     }
 
@@ -77,6 +89,12 @@ public class MongoProjectService implements ProjectService {
         document.setTechnologies(dto.getTechnologies());
         document.setGithubUrl(dto.getGithubUrl());
         document.setLiveUrl(dto.getLiveUrl());
+        document.setTagline(dto.getTagline());
+        document.setCategory(dto.getCategory());
+        document.setYear(dto.getYear());
+        document.setContribution(dto.getContribution());
+        document.setStatus(dto.getStatus());
+        document.setLiveLabel(dto.getLiveLabel());
         return document;
     }
 }

@@ -167,11 +167,44 @@ function CredentialsManager({
     }
   }
 
+  const labelMap = {
+    CERTIFICATE: {
+      singular: "Certificate",
+      plural: "Certificates",
+      lowerSingular: "certificate",
+      lowerPlural: "certificates",
+      subtitle: "certificates and qualifications.",
+      placeholder: "e.g. Java Programming Certificate",
+      orgLabel: "Organization",
+      orgPlaceholder: "Issuing organization",
+    },
+    ACHIEVEMENT: {
+      singular: "Achievement",
+      plural: "Achievements",
+      lowerSingular: "achievement",
+      lowerPlural: "achievements",
+      subtitle: "achievements, awards, and accomplishments.",
+      placeholder: "e.g. Hackathon Finalist",
+      orgLabel: "Organization",
+      orgPlaceholder: "Issuing organization",
+    },
+    PUBLICATION: {
+      singular: "Publication",
+      plural: "Publications",
+      lowerSingular: "publication",
+      lowerPlural: "publications",
+      subtitle: "published research papers and journal articles.",
+      placeholder: "e.g. Smart Waste Monitoring System for Sustainable Smart Cities",
+      orgLabel: "Journal / Publisher",
+      orgPlaceholder: "e.g. International Journal of Innovative Research in Technology (IJIRT)",
+    },
+  };
+
+  const labels = labelMap[credentialType] || labelMap.ACHIEVEMENT;
+
   async function handleDelete(id) {
     const confirmed = window.confirm(
-      `Are you sure you want to delete this ${
-        credentialType === "CERTIFICATE" ? "certificate" : "achievement"
-      }?`
+      `Are you sure you want to delete this ${labels.lowerSingular}?`
     );
 
     if (!confirmed) return;
@@ -206,11 +239,7 @@ function CredentialsManager({
         resetForm();
       }
 
-      setMessage(
-        credentialType === "CERTIFICATE"
-          ? "Certificate deleted successfully."
-          : "Achievement deleted successfully."
-      );
+      setMessage(`${labels.singular} deleted successfully.`);
 
       await loadCredentials();
     } catch (err) {
@@ -223,12 +252,7 @@ function CredentialsManager({
     <section className="manager-card">
       <h2>{heading}</h2>
 
-      <p>
-        Manage your{" "}
-        {credentialType === "CERTIFICATE"
-          ? "certificates and qualifications."
-          : "achievements, awards, and accomplishments."}
-      </p>
+      <p>Manage your {labels.subtitle}</p>
 
       {error && (
         <p role="alert" className="error-message">
@@ -252,18 +276,14 @@ function CredentialsManager({
             onChange={handleChange}
             required
             maxLength={255}
-            placeholder={
-              credentialType === "CERTIFICATE"
-                ? "e.g. Java Programming Certificate"
-                : "e.g. Hackathon Finalist"
-            }
+            placeholder={labels.placeholder}
           />
         </div>
 
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="credential-organization">
-              Organization
+              {labels.orgLabel}
             </label>
             <input
               id="credential-organization"
@@ -271,7 +291,7 @@ function CredentialsManager({
               value={form.organization}
               onChange={handleChange}
               maxLength={255}
-              placeholder="Issuing organization"
+              placeholder={labels.orgPlaceholder}
             />
           </div>
 
@@ -288,7 +308,7 @@ function CredentialsManager({
         </div>
 
         <div className="form-group">
-          <label htmlFor="credential-url">Credential URL</label>
+          <label htmlFor="credential-url">Credential / DOI URL</label>
           <input
             id="credential-url"
             name="url"
@@ -302,7 +322,7 @@ function CredentialsManager({
 
         <div className="form-group">
           <label htmlFor="credential-description">
-            Description
+            Description / Citation Metadata
           </label>
           <textarea
             id="credential-description"
@@ -310,7 +330,7 @@ function CredentialsManager({
             value={form.description}
             onChange={handleChange}
             rows={4}
-            placeholder="Describe this credential"
+            placeholder="Describe this credential, or Volume / Issue / DOI for publications"
           />
         </div>
 
@@ -325,9 +345,7 @@ function CredentialsManager({
               : editingId !== null
                 ? "Update"
                 : "Add"}{" "}
-            {credentialType === "CERTIFICATE"
-              ? "Certificate"
-              : "Achievement"}
+            {labels.singular}
           </button>
 
           {editingId !== null && (
@@ -344,22 +362,13 @@ function CredentialsManager({
       </form>
 
       <div className="projects-list">
-        <h3>
-          Your{" "}
-          {credentialType === "CERTIFICATE"
-            ? "Certificates"
-            : "Achievements"}
-        </h3>
+        <h3>Your {labels.plural}</h3>
 
         {loading ? (
           <p>Loading...</p>
         ) : filteredCredentials.length === 0 ? (
           <p className="empty-state">
-            No{" "}
-            {credentialType === "CERTIFICATE"
-              ? "certificates"
-              : "achievements"}{" "}
-            added yet.
+            No {labels.lowerPlural} added yet.
           </p>
         ) : (
           filteredCredentials.map((item) => (

@@ -94,13 +94,62 @@ function CredentialList({ items }) {
   );
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function formatIssuedDate(dateValue) {
+  if (!dateValue) return "";
+  const parts = String(dateValue).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return String(dateValue);
+  const [year, month] = parts;
+  const monthName = MONTHS[month - 1];
+  return monthName ? `Issued ${monthName} ${year}` : String(dateValue);
+}
+
+function yearOnly(dateValue) {
+  if (!dateValue) return "";
+  return String(dateValue).slice(0, 4);
+}
+
 export default function Credentials() {
-  const [education] = useState(defaultEducation);
-  const [publications] = useState(defaultPublications);
+  const [education, setEducation] = useState(defaultEducation);
+  const [publications, setPublications] = useState(defaultPublications);
   const [achievements, setAchievements] = useState(defaultAchievements);
   const [certifications, setCertifications] = useState(defaultCertifications);
 
   useEffect(() => {
+    fetch(apiUrl("/api/education"))
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load education");
+        return res.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const valid = data.filter(
+            (item) =>
+              !item.institution?.toLowerCase().includes("dayananda") &&
+              !item.description?.includes("8.79")
+          );
+          if (valid.length > 0) {
+            setEducation(
+              valid.map((item) => {
+                const startY = yearOnly(item.startDate);
+                const endY = yearOnly(item.endDate) || (item.current ? "Present" : "");
+                const range = startY && endY ? `${startY} – ${endY}` : startY || "";
+                const metaParts = [item.description, range].filter(Boolean);
+                return {
+                  title: item.degree || item.fieldOfStudy || "Degree",
+                  institution: item.institution || "",
+                  meta: metaParts.join(" · "),
+                };
+              })
+            );
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn("Using default education:", err.message);
+      });
+
     fetch(apiUrl("/api/credentials"))
       .then((res) => {
         if (!res.ok) throw new Error("Failed to load credentials");
@@ -108,51 +157,44 @@ export default function Credentials() {
       })
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
-          const mergedCerts = [...defaultCertifications];
-          data
+          const certs = data
             .filter((c) => c.type === "CERTIFICATE")
-            .forEach((c) => {
-              const title = (c.name || c.title || "").trim();
-              if (!title) return;
-              const exists = mergedCerts.some(
-                (existing) => existing.title.toLowerCase() === title.toLowerCase()
-              );
-              if (!exists) {
-                mergedCerts.push({
-                  title,
-                  organization: c.issuer || c.organization || "",
-                  meta: c.issueDate || c.date || "",
-                  link: c.url || "",
-                });
-              }
-            });
+            .map((c) => ({
+              title: c.name || c.title || "",
+              organization: c.issuer || c.organization || "",
+              meta: c.description || formatIssuedDate(c.issueDate || c.date) || "",
+              link: c.url || "",
+            }));
 
-          const mergedAchs = [...defaultAchievements];
-          data
-            .filter((c) => c.type === "ACHIEVEMENT")
-            .forEach((c) => {
-              const title = (c.name || c.title || "").trim();
-              if (!title) return;
-              const lower = title.toLowerCase();
-              const isKnownItem =
-                mergedAchs.some((a) => a.title.toLowerCase() === lower) ||
-                defaultPublications.some((p) => p.title.toLowerCase() === lower) ||
-                lower.includes("100+ dsa") ||
-                lower.includes("hackathon") ||
-                lower.includes("smart waste monitoring");
+          const pubs = data
+            .filter((c) => c.type === "PUBLICATION")
+            .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+            .map((c) => ({
+              title: c.name || c.title || "",
+              organization: c.issuer || c.organization || "",
+              meta: c.description || formatIssuedDate(c.date) || "",
+              link: c.url || "",
+            }));
 
-              if (!isKnownItem) {
-                mergedAchs.push({
-                  title,
-                  organization: c.issuer || c.organization || "",
-                  meta: c.description || c.meta || "",
-                  link: c.url || "",
-                });
-              }
-            });
+          const achs = data
+            .filter(
+              (c) =>
+                c.type === "ACHIEVEMENT" &&
+                (pubs.length > 0 ||
+                  !(c.name || c.title || "").toLowerCase().includes("smart waste monitoring"))
+            )
+            .map((c) => ({
+              title: c.name || c.title || "",
+              organization: c.issuer || c.organization || "",
+              meta: c.description || c.meta || "",
+              link: c.url || "",
+            }));
 
-          setCertifications(mergedCerts);
-          setAchievements(mergedAchs);
+          setCertifications(certs);
+          setAchievements(achs);
+          if (pubs.length > 0) {
+            setPublications(pubs);
+          }
         }
       })
       .catch((err) => {

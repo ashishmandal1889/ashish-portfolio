@@ -16,6 +16,8 @@ public class ExperienceDocument {
     private LocalDate startDate;
     private LocalDate endDate;
     private boolean current;
+    private String location;
+    private String technologies;
 
     public ExperienceDocument() {
     }
@@ -29,6 +31,20 @@ public class ExperienceDocument {
             LocalDate endDate,
             boolean current
     ) {
+        this(id, company, position, description, startDate, endDate, current, null, null);
+    }
+
+    public ExperienceDocument(
+            String id,
+            String company,
+            String position,
+            String description,
+            LocalDate startDate,
+            LocalDate endDate,
+            boolean current,
+            String location,
+            String technologies
+    ) {
         this.id = id;
         this.company = company;
         this.position = position;
@@ -36,6 +52,8 @@ public class ExperienceDocument {
         this.startDate = startDate;
         this.endDate = endDate;
         this.current = current;
+        this.location = location;
+        this.technologies = technologies;
     }
 
     public String getId() {
@@ -92,5 +110,21 @@ public class ExperienceDocument {
 
     public void setCurrent(boolean current) {
         this.current = current;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getTechnologies() {
+        return technologies;
+    }
+
+    public void setTechnologies(String technologies) {
+        this.technologies = technologies;
     }
 }

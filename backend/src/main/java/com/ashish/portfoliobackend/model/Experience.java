@@ -27,6 +27,10 @@ public class Experience {
 
     private boolean current;
 
+    private String location;
+
+    private String technologies;
+
     public Experience() {
     }
 
@@ -38,12 +42,27 @@ public class Experience {
             LocalDate endDate,
             boolean current
     ) {
+        this(company, position, description, startDate, endDate, current, null, null);
+    }
+
+    public Experience(
+            String company,
+            String position,
+            String description,
+            LocalDate startDate,
+            LocalDate endDate,
+            boolean current,
+            String location,
+            String technologies
+    ) {
         this.company = company;
         this.position = position;
         this.description = description;
         this.startDate = startDate;
         this.endDate = endDate;
         this.current = current;
+        this.location = location;
+        this.technologies = technologies;
     }
 
     public Long getId() {
@@ -96,5 +115,21 @@ public class Experience {
 
     public void setCurrent(boolean current) {
         this.current = current;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getTechnologies() {
+        return technologies;
+    }
+
+    public void setTechnologies(String technologies) {
+        this.technologies = technologies;
     }
 }

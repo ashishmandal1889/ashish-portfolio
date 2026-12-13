@@ -57,6 +57,8 @@ public class JpaExperienceService implements ExperienceService {
         existing.setStartDate(dto.getStartDate());
         existing.setEndDate(dto.getEndDate());
         existing.setCurrent(dto.isCurrent());
+        existing.setLocation(dto.getLocation());
+        existing.setTechnologies(dto.getTechnologies());
 
         Experience saved = experienceRepository.save(existing);
         return toDto(saved);
@@ -80,7 +82,9 @@ public class JpaExperienceService implements ExperienceService {
                 entity.getDescription(),
                 entity.getStartDate(),
                 entity.getEndDate(),
-                entity.isCurrent()
+                entity.isCurrent(),
+                entity.getLocation(),
+                entity.getTechnologies()
         );
     }
 
@@ -91,7 +95,9 @@ public class JpaExperienceService implements ExperienceService {
                 dto.getDescription(),
                 dto.getStartDate(),
                 dto.getEndDate(),
-                dto.isCurrent()
+                dto.isCurrent(),
+                dto.getLocation(),
+                dto.getTechnologies()
         );
     }
 

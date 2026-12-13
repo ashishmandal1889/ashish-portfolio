@@ -3,17 +3,25 @@ import { apiUrl } from "../config/api";
 
 const API_URL = apiUrl("/api/projects");
 
+const emptyForm = {
+  title: "",
+  tagline: "",
+  category: "",
+  year: "",
+  status: "",
+  contribution: "",
+  description: "",
+  technologies: "",
+  githubUrl: "",
+  liveUrl: "",
+  liveLabel: "",
+};
+
 function ProjectsManager() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    technologies: "",
-    githubUrl: "",
-    liveUrl: "",
-  });
+  const [form, setForm] = useState(emptyForm);
 
   const [editingId, setEditingId] = useState(null);
 
@@ -48,13 +56,7 @@ function ProjectsManager() {
   };
 
   const resetForm = () => {
-    setForm({
-      title: "",
-      description: "",
-      technologies: "",
-      githubUrl: "",
-      liveUrl: "",
-    });
+    setForm(emptyForm);
 
     setEditingId(null);
   };
@@ -102,10 +104,16 @@ function ProjectsManager() {
 
     setForm({
       title: project.title || "",
+      tagline: project.tagline || "",
+      category: project.category || "",
+      year: project.year || "",
+      status: project.status || "",
+      contribution: project.contribution || "",
       description: project.description || "",
       technologies: project.technologies || "",
       githubUrl: project.githubUrl || "",
       liveUrl: project.liveUrl || "",
+      liveLabel: project.liveLabel || "",
     });
 
     window.scrollTo({
@@ -181,17 +189,83 @@ function ProjectsManager() {
           onSubmit={handleSubmit}
         >
 
-          <div className="form-group">
-            <label>Project Title</label>
+          <div className="form-row">
+            <div className="form-group">
+              <label>Project Title</label>
 
-            <input
-              type="text"
-              name="title"
-              value={form.title}
-              onChange={handleChange}
-              placeholder="Enter project title"
-              required
-            />
+              <input
+                type="text"
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                placeholder="Enter project title"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Tagline / Subtitle</label>
+
+              <input
+                type="text"
+                name="tagline"
+                value={form.tagline}
+                onChange={handleChange}
+                placeholder="e.g. AI-Powered Women Safety System"
+              />
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label>Category</label>
+
+              <input
+                type="text"
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                placeholder="e.g. Full-Stack Platform, AI & Safety System"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Year</label>
+
+              <input
+                type="text"
+                name="year"
+                value={form.year}
+                onChange={handleChange}
+                placeholder="e.g. 2026"
+              />
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label>Status Badge</label>
+
+              <input
+                type="text"
+                name="status"
+                value={form.status}
+                onChange={handleChange}
+                placeholder="e.g. Deployed, In Development, Intern · Live"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Project Contribution (Optional)</label>
+
+              <input
+                type="text"
+                name="contribution"
+                value={form.contribution}
+                onChange={handleChange}
+                placeholder="e.g. Backend Development & Deployment"
+              />
+            </div>
           </div>
 
           <div className="form-group">
@@ -246,6 +320,18 @@ function ProjectsManager() {
               />
             </div>
 
+            <div className="form-group">
+              <label>Live Button Label (Optional)</label>
+
+              <input
+                type="text"
+                name="liveLabel"
+                value={form.liveLabel}
+                onChange={handleChange}
+                placeholder="Live Demo (default) or Live Site"
+              />
+            </div>
+
           </div>
 
           <button
@@ -296,8 +382,21 @@ function ProjectsManager() {
                 <div className="project-admin-info">
 
                   <h3>{project.title}</h3>
+                  {(project.year || project.category || project.status) && (
+                    <p style={{ opacity: 0.8, fontSize: "0.85rem", marginBottom: "6px" }}>
+                      {[project.year, project.category, project.status].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
+                  {project.tagline && (
+                    <p style={{ fontWeight: 600, marginBottom: "6px" }}>{project.tagline}</p>
+                  )}
 
                   <p>{project.description}</p>
+                  {project.contribution && (
+                    <p style={{ fontSize: "0.9rem", marginTop: "6px" }}>
+                      <strong>Contribution:</strong> {project.contribution}
+                    </p>
+                  )}
 
                   <div className="technology-list">
                     {project.technologies}

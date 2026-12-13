@@ -81,12 +81,12 @@ const resumeProjects = [
     year: "2026",
     description:
       "Contributing to the official monorepo digital ecosystem for Amaanitvam Foundation, powering the public NGO website, administrative portal, team dashboard, learning management system, and modular backend APIs.",
-    contribution: "Organization Repository Contributor",
+    contribution: "Full-Stack Developer Intern",
     technologies: ["React", "Vite", "Node.js", "Express.js", "MongoDB", "Firebase Auth", "REST APIs"],
     githubUrl: "https://github.com/ashishmandal1889/amaanitvam-foundation",
     liveUrl: "https://www.amaanitvam.org/",
     liveLabel: "Live Site",
-    status: "Contributor · Live",
+    status: "Intern · Live",
   },
   {
     id: "annara-food-rescue",
@@ -126,33 +126,32 @@ export default function Projects() {
       })
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
-          const merged = [...resumeProjects];
-          data.forEach((apiProj) => {
-            const exists = merged.some(
+          const mapped = data.map((apiProj, idx) => {
+            const fallback = resumeProjects.find(
               (m) => m.title?.toLowerCase() === apiProj.title?.toLowerCase()
             );
-            if (!exists) {
-              const techs = (apiProj.technologies || "")
-                .split(",")
-                .map((t) => t.trim())
-                .filter((t) => t && !t.toLowerCase().includes("spring boot"));
 
-              merged.push({
-                id: apiProj.id ? String(apiProj.id) : `proj-${Math.random()}`,
-                title: apiProj.title,
-                tagline: apiProj.title,
-                category: "Engineering Project",
-                type: "full-stack",
-                year: "2026",
-                description: apiProj.description,
-                technologies: techs.length > 0 ? techs : ["Full-Stack"],
-                githubUrl: apiProj.githubUrl || "",
-                liveUrl: apiProj.liveUrl || "",
-                status: "Completed",
-              });
-            }
+            const techs = (apiProj.technologies || "")
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean);
+
+            return {
+              id: apiProj.id ? String(apiProj.id) : `proj-${idx}`,
+              title: apiProj.title || fallback?.title || "Project",
+              tagline: apiProj.tagline || fallback?.tagline || apiProj.title || "",
+              category: apiProj.category || fallback?.category || "Engineering Project",
+              year: apiProj.year || fallback?.year || "2026",
+              description: apiProj.description ?? fallback?.description ?? "",
+              contribution: apiProj.contribution ?? fallback?.contribution ?? "",
+              technologies: techs.length > 0 ? techs : fallback?.technologies || ["Full-Stack"],
+              githubUrl: apiProj.githubUrl ?? fallback?.githubUrl ?? "",
+              liveUrl: apiProj.liveUrl ?? fallback?.liveUrl ?? "",
+              liveLabel: apiProj.liveLabel || fallback?.liveLabel || "",
+              status: apiProj.status || fallback?.status || "",
+            };
           });
-          setProjects(merged);
+          setProjects(mapped);
         }
       })
       .catch((err) => {
@@ -167,7 +166,7 @@ export default function Projects() {
           <p className="eyebrow">03 / SELECTED WORK</p>
           <h2>Featured Projects</h2>
           <p className="work__subtitle">
-            All 7 engineering projects and organization contributions across full-stack development, applied AI, and cloud systems.
+            All {projects.length} engineering projects and organization contributions across full-stack development, applied AI, and cloud systems.
           </p>
         </div>
 

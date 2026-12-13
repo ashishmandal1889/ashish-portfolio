@@ -11,6 +11,8 @@ public class ExperienceDto {
     private LocalDate startDate;
     private LocalDate endDate;
     private boolean current;
+    private String location;
+    private String technologies;
 
     public ExperienceDto() {
     }
@@ -24,6 +26,20 @@ public class ExperienceDto {
             LocalDate endDate,
             boolean current
     ) {
+        this(id, company, position, description, startDate, endDate, current, null, null);
+    }
+
+    public ExperienceDto(
+            Object id,
+            String company,
+            String position,
+            String description,
+            LocalDate startDate,
+            LocalDate endDate,
+            boolean current,
+            String location,
+            String technologies
+    ) {
         this.id = id;
         this.company = company;
         this.position = position;
@@ -31,6 +47,8 @@ public class ExperienceDto {
         this.startDate = startDate;
         this.endDate = endDate;
         this.current = current;
+        this.location = location;
+        this.technologies = technologies;
     }
 
     public Object getId() {
@@ -87,5 +105,21 @@ public class ExperienceDto {
 
     public void setCurrent(boolean current) {
         this.current = current;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getTechnologies() {
+        return technologies;
+    }
+
+    public void setTechnologies(String technologies) {
+        this.technologies = technologies;
     }
 }

@@ -18,6 +18,7 @@ function AdminDashboard() {
     skills: "...",
     certificates: "...",
     achievements: "...",
+    publications: "...",
     experiences: "...",
   });
 
@@ -37,6 +38,7 @@ function AdminDashboard() {
         const credentials = credRes.status === "fulfilled" && Array.isArray(credRes.value) ? credRes.value : [];
         const certificates = credentials.filter((c) => c.type === "CERTIFICATE").length;
         const achievements = credentials.filter((c) => c.type === "ACHIEVEMENT").length;
+        const publications = credentials.filter((c) => c.type === "PUBLICATION").length;
         const experiences = expRes.status === "fulfilled" && Array.isArray(expRes.value) ? expRes.value.length : 0;
 
         setStats({
@@ -44,6 +46,7 @@ function AdminDashboard() {
           skills,
           certificates,
           achievements,
+          publications,
           experiences,
         });
       } catch (e) {
@@ -61,6 +64,7 @@ function AdminDashboard() {
     "Projects",
     "Experience",
     "Education",
+    "Publications",
     "Certificates",
     "Achievements",
     "Coding Profiles",
@@ -126,6 +130,15 @@ function AdminDashboard() {
                 <span>Achievements</span>
                 <strong>{stats.achievements}</strong>
               </div>
+
+              <div
+                className="overview-card"
+                onClick={() => setActiveSection("Publications")}
+                style={{ cursor: "pointer" }}
+              >
+                <span>Publications</span>
+                <strong>{stats.publications}</strong>
+              </div>
             </div>
           </div>
         );
@@ -145,9 +158,19 @@ function AdminDashboard() {
       case "Education":
         return <EducationManager />;
 
+      case "Publications":
+        return (
+          <CredentialsManager
+            key="PUBLICATION"
+            credentialType="PUBLICATION"
+            heading="Publications Management"
+          />
+        );
+
       case "Certificates":
         return (
           <CredentialsManager
+            key="CERTIFICATE"
             credentialType="CERTIFICATE"
             heading="Certificates Management"
           />
@@ -156,6 +179,7 @@ function AdminDashboard() {
       case "Achievements":
         return (
           <CredentialsManager
+            key="ACHIEVEMENT"
             credentialType="ACHIEVEMENT"
             heading="Achievements Management"
           />

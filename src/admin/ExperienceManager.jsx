@@ -11,6 +11,8 @@ const emptyForm = {
   startDate: "",
   endDate: "",
   current: false,
+  location: "",
+  technologies: "",
 };
 
 function ExperienceManager() {
@@ -106,6 +108,8 @@ function ExperienceManager() {
       startDate: experience.startDate || "",
       endDate: experience.endDate || "",
       current: Boolean(experience.current),
+      location: experience.location || "",
+      technologies: experience.technologies || "",
     });
 
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -174,8 +178,32 @@ function ExperienceManager() {
             />
           </div>
 
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="experience-location">Location</label>
+              <input
+                id="experience-location"
+                name="location"
+                value={form.location}
+                onChange={handleChange}
+                placeholder="e.g. Bengaluru, India or Remote"
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="experience-technologies">Technologies (comma-separated)</label>
+              <input
+                id="experience-technologies"
+                name="technologies"
+                value={form.technologies}
+                onChange={handleChange}
+                placeholder="React, Node.js, MongoDB"
+              />
+            </div>
+          </div>
+
           <div className="form-group">
-            <label htmlFor="experience-description">Description</label>
+            <label htmlFor="experience-description">Description (one summary line + bullet lines)</label>
             <textarea
               id="experience-description"
               name="description"
@@ -248,12 +276,18 @@ function ExperienceManager() {
               <div className="project-admin-card" key={experience.id}>
                 <div className="project-admin-info">
                   <h3>{experience.position}</h3>
-                  <p><strong>{experience.company}</strong></p>
+                  <p>
+                    <strong>{experience.company}</strong>
+                    {experience.location ? ` · ${experience.location}` : ""}
+                  </p>
                   <p>{experience.description}</p>
+                  {experience.technologies && (
+                    <div className="technology-list">{experience.technologies}</div>
+                  )}
                   <small>
                     {experience.startDate || "Start date not set"} —{" "}
                     {experience.current
-                      ? "Present"
+                      ? "Ongoing"
                       : experience.endDate || "End date not set"}
                   </small>
                 </div>

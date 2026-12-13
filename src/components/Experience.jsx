@@ -5,7 +5,7 @@ const defaultExperiences = [
   {
     id: "exp-amaanitvam",
     company: "Amaanitvam Foundation",
-    role: "Full-Stack Developer Contributor",
+    role: "Full-Stack Developer Intern",
     period: "Nov 2026 – Ongoing",
     location: "Remote",
     lede: "Contributing to the official monorepo digital ecosystem powering the public NGO website, administrative portal, team dashboard, learning management system, and modular backend APIs.",
@@ -60,11 +60,21 @@ const defaultExperiences = [
   },
 ];
 
-function formatMonthYear(dateValue) {
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function formatDateLabel(dateValue, isEnd = false) {
   if (!dateValue) return "";
-  const parsed = new Date(dateValue);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return parsed.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  const parts = String(dateValue).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return String(dateValue);
+
+  const [year, month, day] = parts;
+  const monthName = MONTHS[month - 1];
+  if (!monthName) return String(dateValue);
+
+  if (day === 1 || (isEnd && day >= 28)) {
+    return `${monthName} ${year}`;
+  }
+  return `${monthName} ${day}, ${year}`;
 }
 
 export default function Experience() {
@@ -79,41 +89,47 @@ export default function Experience() {
       })
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
-          const merged = [...defaultExperiences];
-
-          data.forEach((item, idx) => {
-            const companyLower = (item.company || "").toLowerCase();
-            const isCoreEntry =
-              companyLower.includes("thiranex") ||
-              companyLower.includes("code unnati") ||
-              companyLower.includes("aws") ||
-              companyLower.includes("amaanitvam");
-
-            if (!isCoreEntry) {
-              const lines = (item.description || "")
-                .split("\n")
-                .map((l) => l.trim())
-                .filter(Boolean);
-
-              const startStr = formatMonthYear(item.startDate);
-              const endStr = item.current ? "Ongoing" : formatMonthYear(item.endDate);
-              const periodStr =
-                startStr && endStr ? `${startStr} – ${endStr}` : startStr || "Recent";
-
-              merged.push({
-                id: item.id ? String(item.id) : `exp-api-${idx}`,
-                company: item.company || "Engineering Role",
-                role: item.position || "Developer",
-                period: periodStr,
-                location: "India",
-                lede: lines[0] || "Software development and engineering responsibilities.",
-                responsibilities: lines.slice(1).length > 0 ? lines.slice(1) : lines,
-                technologies: ["Full-Stack", "Git"],
-              });
-            }
+          const sorted = [...data].sort((a, b) => {
+            const dateA = a.startDate || "";
+            const dateB = b.startDate || "";
+            return dateB.localeCompare(dateA);
           });
 
-          setExperiences(merged);
+          const mapped = sorted.map((item, idx) => {
+            const companyName = (item.company || "Engineering Role").replace(/â€“/g, "–");
+            const fallback = defaultExperiences.find(
+              (d) => d.company.toLowerCase() === companyName.toLowerCase()
+            );
+
+            const lines = (item.description || "")
+              .split("\n")
+              .map((l) => l.trim())
+              .filter(Boolean);
+
+            const startStr = formatDateLabel(item.startDate, false);
+            const endStr = item.current ? "Ongoing" : formatDateLabel(item.endDate, true);
+            const periodStr =
+              startStr && endStr ? `${startStr} – ${endStr}` : startStr || endStr || "Recent";
+
+            const techs = (item.technologies || "")
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean);
+
+            return {
+              id: item.id ? String(item.id) : `exp-api-${idx}`,
+              company: companyName,
+              role: item.position || fallback?.role || "Developer",
+              period: periodStr,
+              location: item.location || fallback?.location || "India",
+              lede: lines[0] || fallback?.lede || "Software development and engineering responsibilities.",
+              responsibilities: lines.slice(1).length > 0 ? lines.slice(1) : lines,
+              technologies: techs.length > 0 ? techs : fallback?.technologies || ["Full-Stack", "Git"],
+            };
+          });
+
+          setExperiences(mapped);
+          setActiveExpId(mapped[0]?.id || "");
         }
       })
       .catch((err) => {

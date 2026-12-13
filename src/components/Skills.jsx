@@ -50,6 +50,11 @@ const BASE_CATEGORIES = [
 function categorizeSkill(skillName) {
   const lower = skillName.toLowerCase();
 
+  const known = BASE_CATEGORIES.find((cat) =>
+    cat.skills.some((s) => s.toLowerCase() === lower)
+  );
+  if (known) return known.id;
+
   if (
     lower.includes("react") ||
     lower.includes("frontend") ||
@@ -66,7 +71,8 @@ function categorizeSkill(skillName) {
     lower.includes("express") ||
     lower.includes("node") ||
     lower.includes("rest") ||
-    lower.includes("backend")
+    lower.includes("backend") ||
+    lower.includes("spring")
   ) {
     return "backend-development";
   }
@@ -104,7 +110,8 @@ function categorizeSkill(skillName) {
     lower.includes("cloud") ||
     lower.includes("actions") ||
     lower.includes("devops") ||
-    lower.includes("linux")
+    lower.includes("linux") ||
+    lower.includes("render")
   ) {
     return "cloud-devops";
   }
@@ -132,30 +139,28 @@ export default function Skills() {
       })
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
-          setCategories((prevCategories) => {
-            const updated = prevCategories.map((cat) => ({
-              ...cat,
-              skills: [...cat.skills],
-            }));
+          const grouped = BASE_CATEGORIES.map((cat) => ({
+            ...cat,
+            skills: [],
+          }));
 
-            data.forEach((item) => {
-              const skillName = (item.name || "").trim();
-              if (!skillName || skillName.toLowerCase().includes("spring boot")) return;
+          data.forEach((item) => {
+            const skillName = (item.name || "").trim();
+            if (!skillName || skillName.toLowerCase().includes("spring boot")) return;
 
-              const alreadyExists = updated.some((cat) =>
-                cat.skills.some((s) => s.toLowerCase() === skillName.toLowerCase())
-              );
+            const alreadyExists = grouped.some((cat) =>
+              cat.skills.some((s) => s.toLowerCase() === skillName.toLowerCase())
+            );
 
-              if (!alreadyExists) {
-                const targetCategoryId = categorizeSkill(skillName);
-                const targetCategory =
-                  updated.find((c) => c.id === targetCategoryId) || updated[0];
-                targetCategory.skills.push(skillName);
-              }
-            });
-
-            return updated;
+            if (!alreadyExists) {
+              const targetCategoryId = categorizeSkill(skillName);
+              const targetCategory =
+                grouped.find((c) => c.id === targetCategoryId) || grouped[0];
+              targetCategory.skills.push(skillName);
+            }
           });
+
+          setCategories(grouped.filter((g) => g.skills.length > 0));
         }
       })
       .catch((err) => {
