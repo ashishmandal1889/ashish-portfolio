@@ -762,6 +762,21 @@
   margin: 0.25rem 0 0.4rem;
 }
 
+.case__contribution {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink);
+  margin: 0.1rem 0 0.35rem;
+  padding: 0.55rem 0.85rem;
+  border-left: 3px solid var(--border);
+  background: color-mix(in srgb, var(--ink) 4%, var(--surface));
+  border-radius: 0 6px 6px 0;
+}
+
+.case__contribution span {
+  font-weight: 700;
+}
+
 .s-chips {
   display: flex;
   flex-wrap: wrap;
@@ -993,6 +1008,12 @@
 .creds {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.cred-stack {
+  display: flex;
+  flex-direction: column;
   gap: 1.75rem;
 }
 

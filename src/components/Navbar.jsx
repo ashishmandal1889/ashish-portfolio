@@ -85,17 +85,6 @@ export default function Navbar() {
         <ThemeToggle />
 
         <a
-          className="bar__cta"
-          href="/resume.pdf"
-          download="Ashish_Kumar_Resume.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>Resume</span>
-          <span className="long"> PDF</span>
-        </a>
-
-        <a
           href="/admin/login"
           className="bar__admin"
           title="Admin Access"
@@ -134,15 +123,6 @@ export default function Navbar() {
               </a>
             ))}
             <div className="mobile-drawer__divider" />
-            <a
-              href="/resume.pdf"
-              download="Ashish_Kumar_Resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mobile-drawer__resume"
-            >
-              Download Resume PDF
-            </a>
             <a href="/admin/login" className="mobile-drawer__admin">
               Admin Portal
             </a>

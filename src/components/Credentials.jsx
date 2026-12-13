@@ -9,17 +9,26 @@ const defaultEducation = [
   },
 ];
 
+const defaultPublications = [
+  {
+    title: "AI-Enabled Online Food Management System for Reducing Food Waste",
+    organization: "International Journal of Innovative Research in Technology (IJIRT)",
+    meta: "Volume 13, Issue 7, Dec 2026 (pp. 2159–2164) · DOI: 10.64643/IJIRT212312",
+    link: "https://doi.org/10.64643/IJIRT212312",
+  },
+  {
+    title: "Smart Waste Monitoring System for Sustainable Smart Cities",
+    organization: "International Journal Research Publication Analysis (IJRPA)",
+    meta: "Volume 2, Issue 1, Jan 2026 · DOI: 101555/ijrpa.5184",
+  },
+];
+
 const defaultAchievements = [
   {
     title: "100+ Data Structures & Algorithms Solved",
     organization: "LeetCode",
     meta: "Consistent problem-solving in algorithms and data structures.",
     link: "https://leetcode.com/u/ashishmandal1889/",
-  },
-  {
-    title: "Smart Waste Monitoring System for Sustainable Smart Cities",
-    organization: "International Journal Research Publication Analysis (IJRPA)",
-    meta: "Published research paper · Volume 2, Issue 1, 2026 · DOI: 101555/ijrpa.5184",
   },
   {
     title: "Hackathon Competitions & AI Innovation",
@@ -56,8 +65,38 @@ const defaultCertifications = [
   },
 ];
 
+function CredentialList({ items }) {
+  return (
+    <ul>
+      {items.map((item, idx) => (
+        <li key={`${item.title}-${idx}`}>
+          {item.link ? (
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cred__link"
+            >
+              <b>{item.title}</b>
+              <span>{item.organization}</span>
+              <span className="cred__meta">{item.meta}</span>
+            </a>
+          ) : (
+            <>
+              <b>{item.title}</b>
+              <span>{item.organization}</span>
+              <span className="cred__meta">{item.meta}</span>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Credentials() {
   const [education] = useState(defaultEducation);
+  const [publications] = useState(defaultPublications);
   const [achievements, setAchievements] = useState(defaultAchievements);
   const [certifications, setCertifications] = useState(defaultCertifications);
 
@@ -69,24 +108,51 @@ export default function Credentials() {
       })
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
-          const certs = data
+          const mergedCerts = [...defaultCertifications];
+          data
             .filter((c) => c.type === "CERTIFICATE")
-            .map((c) => ({
-              title: c.name || c.title,
-              organization: c.issuer || c.organization || "",
-              meta: c.issueDate || c.date || "",
-            }));
+            .forEach((c) => {
+              const title = (c.name || c.title || "").trim();
+              if (!title) return;
+              const exists = mergedCerts.some(
+                (existing) => existing.title.toLowerCase() === title.toLowerCase()
+              );
+              if (!exists) {
+                mergedCerts.push({
+                  title,
+                  organization: c.issuer || c.organization || "",
+                  meta: c.issueDate || c.date || "",
+                  link: c.url || "",
+                });
+              }
+            });
 
-          const achs = data
+          const mergedAchs = [...defaultAchievements];
+          data
             .filter((c) => c.type === "ACHIEVEMENT")
-            .map((c) => ({
-              title: c.name || c.title,
-              organization: c.issuer || c.organization || "",
-              meta: c.description || c.meta || "",
-            }));
+            .forEach((c) => {
+              const title = (c.name || c.title || "").trim();
+              if (!title) return;
+              const lower = title.toLowerCase();
+              const isKnownItem =
+                mergedAchs.some((a) => a.title.toLowerCase() === lower) ||
+                defaultPublications.some((p) => p.title.toLowerCase() === lower) ||
+                lower.includes("100+ dsa") ||
+                lower.includes("hackathon") ||
+                lower.includes("smart waste monitoring");
 
-          if (certs.length > 0) setCertifications(certs);
-          if (achs.length > 0) setAchievements(achs);
+              if (!isKnownItem) {
+                mergedAchs.push({
+                  title,
+                  organization: c.issuer || c.organization || "",
+                  meta: c.description || c.meta || "",
+                  link: c.url || "",
+                });
+              }
+            });
+
+          setCertifications(mergedCerts);
+          setAchievements(mergedAchs);
         }
       })
       .catch((err) => {
@@ -99,65 +165,41 @@ export default function Credentials() {
       <div className="wrap">
         <div className="section__head">
           <p className="eyebrow">05 / BACKGROUND &amp; RECOGNITION</p>
-          <h2>Education, awards &amp; credentials</h2>
+          <h2>Education, publications &amp; credentials</h2>
         </div>
 
         <div className="creds">
-          {/* Column 1: Education */}
-          <div className="cred">
-            <h3>Education</h3>
-            <ul>
-              {education.map((item, idx) => (
-                <li key={idx}>
-                  <b>{item.title}</b>
-                  <span>{item.institution}</span>
-                  <span className="cred__meta">{item.meta}</span>
-                </li>
-              ))}
-            </ul>
+          {/* Column 1: Education & Publications */}
+          <div className="cred-stack">
+            <div className="cred">
+              <h3>Education</h3>
+              <ul>
+                {education.map((item, idx) => (
+                  <li key={idx}>
+                    <b>{item.title}</b>
+                    <span>{item.institution}</span>
+                    <span className="cred__meta">{item.meta}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="cred">
+              <h3>Publications</h3>
+              <CredentialList items={publications} />
+            </div>
           </div>
 
           {/* Column 2: Awards & Achievements */}
           <div className="cred">
             <h3>Awards &amp; Achievements</h3>
-            <ul>
-              {achievements.map((item, idx) => (
-                <li key={idx}>
-                  {item.link ? (
-                    <a
-                      href={item.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="cred__link"
-                    >
-                      <b>{item.title}</b>
-                      <span>{item.organization}</span>
-                      <span className="cred__meta">{item.meta}</span>
-                    </a>
-                  ) : (
-                    <>
-                      <b>{item.title}</b>
-                      <span>{item.organization}</span>
-                      <span className="cred__meta">{item.meta}</span>
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <CredentialList items={achievements} />
           </div>
 
           {/* Column 3: Certifications */}
           <div className="cred">
             <h3>Certifications</h3>
-            <ul>
-              {certifications.map((item, idx) => (
-                <li key={idx}>
-                  <b>{item.title}</b>
-                  <span>{item.organization}</span>
-                  <span className="cred__meta">{item.meta}</span>
-                </li>
-              ))}
-            </ul>
+            <CredentialList items={certifications} />
           </div>
         </div>
       </div>

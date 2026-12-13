@@ -3,16 +3,30 @@ import { apiUrl } from "../config/api";
 
 const defaultExperiences = [
   {
+    id: "exp-amaanitvam",
+    company: "Amaanitvam Foundation",
+    role: "Full-Stack Developer Contributor",
+    period: "Nov 2026 – Ongoing",
+    location: "Remote",
+    lede: "Contributing to the official monorepo digital ecosystem powering the public NGO website, administrative portal, team dashboard, learning management system, and modular backend APIs.",
+    responsibilities: [
+      "Collaborating on React and Vite frontend applications across the monorepo workspace.",
+      "Working with Node.js, Express.js, MongoDB, and Firebase Authentication role-based access workflows.",
+      "Contributing features, fixes, and enhancements through GitHub pull requests in a remote team environment.",
+    ],
+    technologies: ["React", "Vite", "Node.js", "Express.js", "MongoDB", "Firebase Auth", "Git"],
+  },
+  {
     id: "exp-thiranex",
     company: "Thiranex",
     role: "Full Stack Development Intern",
-    period: "Jan 2026 – Present",
+    period: "Oct 2026 – Nov 2026",
     location: "Bengaluru, India",
-    lede: "Developing full-stack web applications, integrating responsive interfaces with backend services and RESTful APIs.",
+    lede: "Developed full-stack web applications, integrating responsive interfaces with backend services and RESTful APIs.",
     responsibilities: [
-      "Working on full-stack development tasks and client-facing interfaces.",
-      "Developing personal portfolio website and application modules.",
-      "Collaborating on frontend engineering, backend integrations, and version control workflows.",
+      "Worked on full-stack development tasks and client-facing interfaces.",
+      "Developed personal portfolio website and modular application components.",
+      "Collaborated on frontend engineering, backend integrations, and version control workflows.",
     ],
     technologies: ["React", "JavaScript", "REST APIs", "CSS3", "Git"],
   },
@@ -20,19 +34,19 @@ const defaultExperiences = [
     id: "exp-code-unnati",
     company: "Code Unnati – SAP & Edunet Foundation",
     role: "Machine Learning Engineer Trainee",
-    period: "2026",
+    period: "Aug 10, 2026 – Ongoing",
     location: "Bengaluru, India",
-    lede: "Undertaking Machine Learning Engineer training focusing on core ML algorithms, Python data science stack, and predictive modeling.",
+    lede: "Undertaking Machine Learning Engineer training through the Code Unnati programme by SAP and Edunet Foundation, focusing on Python, Machine Learning, and practical data analysis.",
     responsibilities: [
-      "Developing foundational and advanced knowledge of Python programming for data science.",
-      "Learning Machine Learning and Artificial Intelligence concepts and model architectures.",
-      "Exploring data analysis techniques, data pipelines, and practical implementation activities.",
+      "Developing foundational and applied knowledge of Python programming for data science.",
+      "Learning core Machine Learning and Artificial Intelligence concepts and model workflows.",
+      "Exploring data analysis techniques and hands-on practical implementation activities.",
     ],
     technologies: ["Python", "Machine Learning", "Artificial Intelligence", "Data Analysis"],
   },
   {
     id: "exp-aws-infra",
-    company: "AWS Cloud Infrastructure & Automation",
+    company: "AWS Cloud Infrastructure & Monitoring Automation",
     role: "Cloud Infrastructure Architect",
     period: "Feb 2026 – Mar 2026",
     location: "Bengaluru, India",
@@ -40,11 +54,18 @@ const defaultExperiences = [
     responsibilities: [
       "Configured AWS VPC, EC2 instance environments, and S3 secure storage buckets.",
       "Implemented continuous system monitoring and automated alerts using CloudWatch and SNS.",
-      "Automated log archiving and database backup routines using Bash, cron schedules, and Python scripts.",
+      "Automated log archiving and backup routines using Bash, cron schedules, and Python scripts.",
     ],
-    technologies: ["AWS", "EC2", "VPC", "S3", "CloudWatch", "Linux", "Python", "Bash"],
+    technologies: ["AWS", "EC2", "VPC", "S3", "CloudWatch", "SNS", "Linux", "Python", "Bash"],
   },
 ];
+
+function formatMonthYear(dateValue) {
+  if (!dateValue) return "";
+  const parsed = new Date(dateValue);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
 
 export default function Experience() {
   const [experiences, setExperiences] = useState(defaultExperiences);
@@ -58,32 +79,41 @@ export default function Experience() {
       })
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
-          const mapped = data.map((item, idx) => {
-            const lines = (item.description || "")
-              .split("\n")
-              .map((l) => l.trim())
-              .filter(Boolean);
+          const merged = [...defaultExperiences];
 
-            const startYear = item.startDate ? new Date(item.startDate).getFullYear() : "";
-            const endYear = item.current ? "Present" : item.endDate ? new Date(item.endDate).getFullYear() : "";
-            const periodStr = startYear && endYear ? `${startYear} – ${endYear}` : startYear || "Recent";
+          data.forEach((item, idx) => {
+            const companyLower = (item.company || "").toLowerCase();
+            const isCoreEntry =
+              companyLower.includes("thiranex") ||
+              companyLower.includes("code unnati") ||
+              companyLower.includes("aws") ||
+              companyLower.includes("amaanitvam");
 
-            return {
-              id: item.id ? String(item.id) : `exp-${idx}`,
-              company: item.company || "Engineering Role",
-              role: item.position || "Developer",
-              period: periodStr,
-              location: "India",
-              lede: lines[0] || "Software development and engineering responsibilities.",
-              responsibilities: lines.slice(1).length > 0 ? lines.slice(1) : lines,
-              technologies: defaultExperiences[idx]?.technologies || ["Full-Stack", "Git"],
-            };
+            if (!isCoreEntry) {
+              const lines = (item.description || "")
+                .split("\n")
+                .map((l) => l.trim())
+                .filter(Boolean);
+
+              const startStr = formatMonthYear(item.startDate);
+              const endStr = item.current ? "Ongoing" : formatMonthYear(item.endDate);
+              const periodStr =
+                startStr && endStr ? `${startStr} – ${endStr}` : startStr || "Recent";
+
+              merged.push({
+                id: item.id ? String(item.id) : `exp-api-${idx}`,
+                company: item.company || "Engineering Role",
+                role: item.position || "Developer",
+                period: periodStr,
+                location: "India",
+                lede: lines[0] || "Software development and engineering responsibilities.",
+                responsibilities: lines.slice(1).length > 0 ? lines.slice(1) : lines,
+                technologies: ["Full-Stack", "Git"],
+              });
+            }
           });
 
-          if (mapped.length > 0) {
-            setExperiences(mapped);
-            setActiveExpId(mapped[0].id);
-          }
+          setExperiences(merged);
         }
       })
       .catch((err) => {

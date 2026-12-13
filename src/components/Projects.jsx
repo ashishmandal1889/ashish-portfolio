@@ -72,6 +72,47 @@ const resumeProjects = [
     liveUrl: "http://ashish-aws-project.duckdns.org/",
     status: "Operational",
   },
+  {
+    id: "amaanitvam-foundation",
+    title: "Amaanitvam Foundation",
+    tagline: "Creating Opportunities, Building Stronger Communities",
+    category: "Organization Contribution",
+    type: "full-stack",
+    year: "2026",
+    description:
+      "Contributing to the official monorepo digital ecosystem for Amaanitvam Foundation, powering the public NGO website, administrative portal, team dashboard, learning management system, and modular backend APIs.",
+    contribution: "Organization Repository Contributor",
+    technologies: ["React", "Vite", "Node.js", "Express.js", "MongoDB", "Firebase Auth", "REST APIs"],
+    githubUrl: "https://github.com/ashishmandal1889/amaanitvam-foundation",
+    liveUrl: "https://www.amaanitvam.org/",
+    liveLabel: "Live Site",
+    status: "Contributor · Live",
+  },
+  {
+    id: "annara-food-rescue",
+    title: "Annara – Food Rescue Network",
+    tagline: "Food Rescue & Surplus Donation Management Platform",
+    category: "Backend & Deployment",
+    type: "full-stack",
+    year: "2026",
+    description:
+      "Developed the backend REST APIs with Java, Spring Boot, and Spring MVC, configured MongoDB Atlas connectivity and environment settings, verified endpoints with Postman, and containerized and deployed the application with Docker on Render.",
+    contribution: "Backend Development & Deployment",
+    technologies: [
+      "Java",
+      "Spring Boot",
+      "Spring MVC",
+      "REST APIs",
+      "MongoDB",
+      "MongoDB Atlas",
+      "Docker",
+      "Render",
+      "Postman",
+    ],
+    githubUrl: "https://github.com/ashishmandal1889/Annara-Food-Rescue-Network",
+    liveUrl: "https://annara-food-rescue-network.onrender.com/",
+    status: "Deployed",
+  },
 ];
 
 export default function Projects() {
@@ -126,7 +167,7 @@ export default function Projects() {
           <p className="eyebrow">03 / SELECTED WORK</p>
           <h2>Featured Projects</h2>
           <p className="work__subtitle">
-            All 5 core engineering projects built across full-stack development, applied AI, and cloud systems.
+            All 7 engineering projects and organization contributions across full-stack development, applied AI, and cloud systems.
           </p>
         </div>
 
@@ -161,6 +202,11 @@ export default function Projects() {
                         <h3 className="case__title">{proj.title}</h3>
                         <p className="case__tag">{proj.tagline}</p>
                         <p className="case__lede">{proj.description}</p>
+                        {proj.contribution && (
+                          <p className="case__contribution">
+                            <span>Project Contribution:</span> {proj.contribution}
+                          </p>
+                        )}
 
                         <div className="s-chips">
                           {proj.technologies.map((tech) => (
@@ -188,7 +234,7 @@ export default function Projects() {
                               rel="noopener noreferrer"
                               className="case__go case__go--live"
                             >
-                              Live Demo
+                              {proj.liveLabel || "Live Demo"}
                             </a>
                           )}
                         </div>

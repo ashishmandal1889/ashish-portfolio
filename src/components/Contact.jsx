@@ -101,16 +101,6 @@ export default function Contact() {
           >
             LeetCode
           </a>
-
-          <a
-            href="/resume.pdf"
-            download="Ashish_Kumar_Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="closer__pill closer__pill--accent"
-          >
-            Download Resume PDF
-          </a>
         </div>
       </div>
     </section>
